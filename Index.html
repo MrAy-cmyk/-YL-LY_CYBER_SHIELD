@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>ÆYLÏLY CYBER SHIELD</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#07111f;color:#eaf5ff;
+ font-family:Arial,sans-serif;padding:18px;
+}
+header{text-align:center;padding:20px 5px}
+.logo{font-size:55px;color:#00d9ff}
+h1{font-size:23px;letter-spacing:2px}
+header p,.muted{color:#91a9bd}
+.status{
+ background:#092c32;border:1px solid #00cba5;
+ border-radius:14px;padding:16px;margin:15px 0;
+}
+.status strong{color:#00e6b1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{
+ background:#101f30;border:1px solid #233c53;
+ border-radius:13px;padding:15px;margin-bottom:12px;
+}
+.card h3{font-size:15px;margin-top:0}
+button{
+ background:#00bde5;color:#03111c;border:0;
+ padding:12px;border-radius:8px;font-weight:bold;
+ width:100%;margin-top:10px;
+}
+input{
+ width:100%;padding:13px;background:#071522;
+ border:1px solid #36536c;color:white;
+ border-radius:8px;margin:8px 0;
+}
+.result{
+ padding:12px;background:#071522;
+ border-radius:8px;margin-top:10px;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ font-size:13px;line-height:1.6;
+}
+nav{display:flex;gap:8px;overflow-x:auto;margin:15px 0}
+nav button{min-width:100px;margin:0}
+section{display:none}
+section.active{display:block}
+li{margin:12px 0;color:#c6d7e7}
+small{color:#90a8bb}
+footer{text-align:center;color:#7892a8;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🛡️</div>
+<h1>ÆYLÏLY CYBER SHIELD</h1>
+<p>PERSONAL CYBER SECURITY CENTER</p>
+</header>
+
+<div class="status">
+<strong>● SHIELD ACTIVE</strong>
+<p id="overview">Your local security tools are ready.</p>
+<small>This is not continuous antivirus protection.</small>
+</div>
+
+<nav>
+<button onclick="showPage('home')">Dashboard</button>
+<button onclick="showPage('website')">Website</button>
+<button onclick="showPage('password')">Password</button>
+<button onclick="showPage('phone')">Phone</button>
+<button onclick="showPage('history')">History</button>
+</nav>
+
+<section id="home" class="active">
+<h2>Security Dashboard</h2>
+<div class="grid">
+<div class="card">
+<h3>🌐 Website Scanner</h3>
+<p>Check suspicious URL patterns.</p>
+</div>
+<div class="card">
+<h3>🔐 Password Security</h3>
+<p>Test password strength locally.</p>
+</div>
+<div class="card">
+<h3>📱 Phone Security</h3>
+<p>Review Android protection settings.</p>
+</div>
+<div class="card">
+<h3>📋 Security History</h3>
+<p id="historyCount">0 recorded checks</p>
+</div>
+</div>
+<div class="card">
+<h3>System information</h3>
+<p id="deviceInfo" class="muted"></p>
+</div>
+</section>
+
+<section id="website">
+<h2>Website Security Checker</h2>
+<div class="card">
+<p>Enter a website address to check for common warning signs.</p>
+<input id="urlInput" placeholder="https://example.com">
+<button onclick="checkWebsite()">CHECK WEBSITE</button>
+<div id="urlResult" class="result">Waiting for a website address...</div>
+</div>
+<p class="muted">This checks URL structure and warning patterns. It does not verify malware or phishing reputation.</p>
+</section>
+
+<section id="password">
+<h2>Password Strength Checker</h2>
+<div class="card">
+<input id="passwordInput" type="password"
+placeholder="Enter a test password"
+autocomplete="off">
+<button onclick="checkPassword()">CHECK PASSWORD</button>
+<div id="passwordResult" class="result">Your result will appear here.</div>
+<small>Password analysis happens locally in your browser. Do not enter your real account password.</small>
+</div>
+</section>
+
+<section id="phone">
+<h2>Android Security Center</h2>
+<div class="card">
+<p>Use this checklist to review your phone security.</p>
+<label><input type="checkbox" class="securityCheck"> Screen lock enabled</label>
+<label><input type="checkbox" class="securityCheck"> Google Play Protect enabled</label>
+<label><input type="checkbox" class="securityCheck"> Android security updates checked</label>
+<label><input type="checkbox" class="securityCheck"> Unknown app installation restricted</label>
+<label><input type="checkbox" class="securityCheck"> Unnecessary app permissions reviewed</label>
+<label><input type="checkbox" class="securityCheck"> Two-factor authentication enabled</label>
+<button onclick="checkPhone()">REVIEW PHONE CHECKLIST</button>
+<div id="phoneResult" class="result">Complete your security checklist.</div>
+</div>
+<p class="muted">Checklist answers are self-reported; this app cannot independently inspect Android settings.</p>
+</section>
+
+<section id="history">
+<h2>Security Activity History</h2>
+<div class="card">
+<button onclick="showHistory()">REFRESH HISTORY</button>
+<button onclick="clearHistory()">CLEAR HISTORY</button>
+<div id="historyList" class="result">No checks recorded yet.</div>
+</div>
+</section>
+
+<footer>
+ÆYLÏLY CYBER SHIELD<br>
+<small>Personal Security Toolkit · Version 1.0</small>
+</footer>
+
+<script>
+function showPage(id){
+ document.querySelectorAll("section").forEach(s=>{
+  s.classList.remove("active");
+ });
+ document.getElementById(id).classList.add("active");
+ if(id==="history")showHistory();
+}
+
+function getHistory(){
+ try{return JSON.parse(localStorage.getItem("shieldHistory")||"[]")}
+ catch(e){return []}
+}
+
+function saveHistory(type,message){
+ let history=getHistory();
+ history.unshift({
+  type:type,
+  message:message,
+  time:new Date().toLocaleString()
+ });
+ localStorage.setItem("shieldHistory",JSON.stringify(history.slice(0,50)));
+ updateCount();
+}
+
+function updateCount(){
+ document.getElementById("historyCount").textContent=
+ getHistory().length+" recorded checks";
+}
+
+function checkWebsite(){
+ const input=document.getElementById("urlInput").value.trim();
+ const result=document.getElementById("urlResult");
+ let issues=[];
+
+ if(!input){
+  result.textContent="Enter a website address first.";
+  return;
+ }
+
+ let url;
+ try{
+  url=new URL(/^[a-z]+:\/\//i.test(input)?input:"https://"+input);
+ }catch(e){
+  result.textContent="Invalid website address.";
+  return;
+ }
+
+ if(!["http:","https:"].includes(url.protocol)){
+  result.textContent="Unsupported URL protocol.";
+  return;
+ }
+
+ const host=url.hostname.toLowerCase();
+
+ if(url.protocol!=="https:")
+  issues.push("Connection does not use HTTPS.");
+
+ if(url.username||url.password)
+  issues.push("URL contains embedded login information.");
+
+ if(host.startsWith("xn--")||host.includes(".xn--"))
+  issues.push("Internationalized domain encoding detected. Inspect carefully.");
+
+ if(host.split(".").length>5)
+  issues.push("Unusually many subdomains.");
+
+ if(/^(https?:\/\/)?\d{1,3}(\.\d{1,3}){3}/i.test(input))
+  issues.push("Website uses an IP address instead of a normal domain.");
+
+ if(/login|verify|secure|account|wallet|update|password/i.test(url.pathname+" "+url.hostname))
+  issues.push("Address contains words commonly used in sensitive login links.");
+
+ if(issues.length===0){
+  result.textContent="No obvious URL warning patterns found.\n\nThis does NOT mean the website is safe. Its reputation and content have not been verified.";
+ }else{
+  result.textContent="⚠️ WARNING SIGNS:\n\n"+issues.map(x=>"• "+x).join("\n")+
+  "\n\nDo not enter passwords or payment details until independently verified.";
+ }
+
+ saveHistory("Website check",host+": "+issues.length+" warning signs");
+}
+
+function checkPassword(){
+ const p=document.getElementById("passwordInput").value;
+ const result=document.getElementById("passwordResult");
+
+ if(!p){
+  result.textContent="Enter a test password.";
+  return;
+ }
+
+ let score=0;
+ if(p.length>=12)score++;
+ if(p.length>=16)score++;
+ if(/[a-z]/.test(p)&&/[A-Z]/.test(p))score++;
+ if(/[0-9]/.test(p))score++;
+ if(/[^A-Za-z0-9]/.test(p))score++;
+
+ let level=["Very weak","Weak","Fair","Good","Strong","Very strong"][score];
+
+ result.textContent="Strength: "+level+
+ "\nLength: "+p.length+" characters"+
+ "\n\nUse a unique password of at least 16 characters, preferably generated by a trusted password manager.";
+
+ saveHistory("Password check","Strength: "+level);
+ document.getElementById("passwordInput").value="";
+}
+
+function checkPhone(){
+ const checks=[...document.querySelectorAll(".securityCheck")];
+ const completed=checks.filter(c=>c.checked).length;
+ const result=document.getElementById("phoneResult");
+
+ result.textContent="Checklist completed: "+completed+"/"+checks.length+
+ "\n\n"+(completed===checks.length?
+ "All checklist items marked complete. Verify each setting on your phone.":
+ "Review the remaining security settings on your Android phone.");
+
+ saveHistory("Phone checklist",completed+"/"+checks.length+" items checked");
+}
+
+function showHistory(){
+ const history=getHistory();
+ document.getElementById("historyList").textContent=
+ history.length?
+ history.map((h,i)=>(i+1)+". "+h.type+"\n"+h.message+"\n"+h.time).join("\n\n"):
+ "No checks recorded yet.";
+ updateCount();
+}
+
+function clearHistory(){
+ if(confirm("Delete all saved security history?")){
+  localStorage.removeItem("shieldHistory");
+  showHistory();
+ }
+}
+
+document.getElementById("deviceInfo").textContent=
+ "Browser: "+navigator.userAgent+
+ "\nOnline: "+(navigator.onLine?"Yes":"No");
+
+updateCount();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("./sw.js").catch(console.error);
+}
+</script>
+</body>
+</html>

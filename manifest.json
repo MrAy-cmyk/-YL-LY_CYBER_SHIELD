@@ -1,0 +1,12 @@
+
+{
+  "name": "ÆYLÏLY CYBER SHIELD",
+  "short_name": "ÆYLÏLY SHIELD",
+  "description": "Personal cybersecurity toolkit",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "orientation": "portrait"
+}
